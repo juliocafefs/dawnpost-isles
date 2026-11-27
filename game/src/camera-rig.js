@@ -31,15 +31,15 @@ export function createCameraRig(camera, planeGroup, cockpitGroup) {
       const h = flight.heading * DEG;
       const back = new THREE.Vector3(-Math.sin(h), 0, Math.cos(h));
       const desired = flight.pos.clone()
-        .addScaledVector(back, 14.5)
-        .add(new THREE.Vector3(0, 4.6 + Math.sin(Math.max(0, flight.pitch) * DEG) * 6, 0));
+        .addScaledVector(back, 20)
+        .add(new THREE.Vector3(0, 5.8 + Math.sin(Math.max(0, flight.pitch) * DEG) * 6, 0));
       // Keep the camera off the ground and out of the sea.
       desired.y = Math.max(desired.y, 3.2);
       const k = 1 - Math.exp(-4.2 * dt);
       camera.position.lerp(desired, k);
       const look = flight.pos.clone();
-      look.addScaledVector(forwardVec(flight, new THREE.Vector3()), 14);
-      look.y += 1.2;
+      look.addScaledVector(forwardVec(flight, new THREE.Vector3()), 20);
+      look.y += 0.6;
       camera.lookAt(look);
       camera.rotateZ(-flight.roll * 0.22 * DEG); // a hint of bank, never a fight
     },
@@ -48,9 +48,9 @@ export function createCameraRig(camera, planeGroup, cockpitGroup) {
       if (this.mode === 'cockpit') { this.update(0.016, flight); return; }
       const h = flight.heading * DEG;
       const back = new THREE.Vector3(-Math.sin(h), 0, Math.cos(h));
-      camera.position.copy(flight.pos).addScaledVector(back, 14.5).add(new THREE.Vector3(0, 4.6, 0));
-      const look = flight.pos.clone().addScaledVector(forwardVec(flight, new THREE.Vector3()), 14);
-      look.y += 1.2;
+      camera.position.copy(flight.pos).addScaledVector(back, 20).add(new THREE.Vector3(0, 5.8, 0));
+      const look = flight.pos.clone().addScaledVector(forwardVec(flight, new THREE.Vector3()), 20);
+      look.y += 0.6;
       camera.lookAt(look);
       camera.rotateZ(-flight.roll * 0.22 * DEG);
     },

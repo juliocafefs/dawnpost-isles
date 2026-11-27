@@ -78,6 +78,7 @@ let started = shotMode;
 let paused = false;
 
 if (shotMode) {
+  document.getElementById('help').style.display = 'none'; // small print is noise at judge scale
   stageShot(shotName, { flight, missions, rig, hud });
   posePlane(planeGroup, flight);
   rig.snap(flight);

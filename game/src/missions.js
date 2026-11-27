@@ -20,7 +20,7 @@ function glowDisc(x, z, r, color) {
   disc.position.y = 0.6;
   g.add(disc);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, 260, 24, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   pillar.position.y = 130;
   g.add(pillar);
   g.position.set(x, y, z);

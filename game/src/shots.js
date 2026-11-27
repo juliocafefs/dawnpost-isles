@@ -19,26 +19,41 @@ function setFlight(f, v) {
   f.mode = 'air';
 }
 
+// Paint one ring as the active (gold) target, as missions.update would.
+function gild(missions, idx) {
+  const r = missions.rings.rings[idx];
+  if (!r) return;
+  r.mesh.material.color.setHex(0xffc44d);
+  r.mesh.material.emissive.setHex(0xffc44d);
+  r.mesh.material.emissiveIntensity = 1.6;
+  r.mesh.scale.set(1.12, 1.12, 1.12);
+}
+
 export function stageShot(name, ctx) {
   const { flight, missions, rig, hud } = ctx;
   const S = missions.state;
   hud.hideOverlay();
 
   if (name === 'cover') {
-    // Chase view up the east coast: crater ring dead ahead, the runway
-    // strip ahead-left, shoreline below. Leg 2 has just begun.
+    // Chase view from the east coast, looking west: the first crater ring
+    // dead ahead, the runway strip crossing the frame below it, the
+    // volcano behind both. Leg 2 has just begun.
     S.leg = 2; S.score = 1150;
     missions.rings.rings.forEach((r) => { r.mesh.visible = true; });
-    setFlight(flight, { pos: [620, 118, 1420], heading: 320, pitch: -2, roll: -8, speed: 52, throttle: 0.7, fuel: 64 });
+    gild(missions, 0);
+    setFlight(flight, { pos: [760, 138, 895], heading: 272, pitch: -3, roll: -6, speed: 52, throttle: 0.7, fuel: 64 });
     rig.mode = 'chase';
   } else if (name === 'drop') {
     // Leg 1, Karang already supplied: a crate falls toward Teluk Village.
     S.leg = 1; S.score = 340; S.zonesDone[0] = true;
-    setFlight(flight, { pos: [1290, 165, -1080], heading: 35, pitch: -4, roll: 6, speed: 49, throttle: 0.55, fuel: 71 });
+    setFlight(flight, { pos: [1330, 118, -1120], heading: 38, pitch: -5, roll: 6, speed: 49, throttle: 0.55, fuel: 71 });
     missions.dropCrate(flight);
     const crate = S.crates[S.crates.length - 1];
     if (crate) {
-      crate.group.position.set(1395, 96, -1175);
+      // Just below and ahead of the nose — offset down-left of the camera's
+      // line through the plane, so the plane doesn't hide it and the gauge
+      // cluster doesn't cover it. The gold zone ring waits beyond.
+      crate.group.position.set(1332, 109, -1147);
       crate.chute.visible = true;
       crate.vel.set(0, -6, 0);
     }
@@ -54,9 +69,15 @@ export function stageShot(name, ctx) {
   } else if (name === 'crater') {
     // Leg 2, three rings threaded: banking onto the crater-centre ring
     // with the volcano bowl and the whole sea beyond.
-    S.leg = 2; S.score = 1600; S.ringsPassed = 3;
-    missions.rings.rings.forEach((r, i) => { r.mesh.visible = true; r.passed = i < 3; });
-    setFlight(flight, { pos: [-292, 458, 326], heading: 329, pitch: 2, roll: -28, speed: 58, throttle: 0.8, fuel: 41 });
+    S.leg = 2; S.score = 1900; S.ringsPassed = 4;
+    missions.rings.rings.forEach((r, i) => { r.mesh.visible = true; r.passed = i < 4; });
+    missions.rings.rings.forEach((r, i) => {
+      if (i < 4) { r.mesh.material.color.setHex(0x51d88a); r.mesh.material.emissive.setHex(0x2c9e5f); }
+    });
+    gild(missions, 4);
+    // Inside the bowl, one breath from the exit ring: the gold ring fills
+    // the frame ahead, rim and sea beyond it.
+    setFlight(flight, { pos: [-420, 452, 121], heading: 332, pitch: 1, roll: -30, speed: 57, throttle: 0.8, fuel: 38 });
     rig.mode = 'chase';
   }
   return true;

@@ -75,9 +75,9 @@ export function buildSeaplane() {
   spinner.position.set(0, 0.05, -3.95);
   plane.add(spinner);
   const prop = new THREE.Group();
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.6, 0.08), dark);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.5, 0.08), dark);
   prop.add(blade);
-  const blade2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.34, 0.08), dark);
+  const blade2 = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.26, 0.08), dark);
   prop.add(blade2);
   prop.position.set(0, 0.05, -4.15);
   plane.add(prop);
