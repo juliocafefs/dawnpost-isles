@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawnpost Isles — a dawn courier seaplane game</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #14242e; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; color: #eef4f2; }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .panel {
+    background: rgba(8, 22, 30, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  /* Mission panel, top-left */
+  #mission { position: absolute; top: 14px; left: 14px; width: 315px; }
+  #mission-title { font-size: 19px; font-weight: 800; letter-spacing: 1.5px; color: #ffc44d; }
+  #mission-lines { margin-top: 6px; }
+  .obj { font-size: 16.5px; line-height: 1.45; color: #e8f0ee; }
+  .obj.done { color: #7fe2a8; text-decoration: line-through; }
+  #mission-hint { margin-top: 6px; font-size: 13.5px; color: #b9cfd4; font-style: italic; }
+  #score-row { margin-top: 8px; font-size: 15px; letter-spacing: 1px; color: #b9cfd4; }
+  #score-val { font-size: 24px; font-weight: 800; color: #fff; margin-left: 6px; }
+  /* Compass + heading, top-centre */
+  #compass-wrap { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); text-align: center; }
+  #compass { display: block; border-radius: 8px; }
+  #hdg-big { margin-top: 4px; font-size: 30px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+  #hdg-big span { color: #ffc44d; }
+  /* Minimap, top-right */
+  #minimap-wrap { position: absolute; top: 14px; right: 14px; text-align: center; }
+  #minimap { width: 188px; height: 188px; }
+  #minimap.big { width: 376px; height: 376px; }
+  /* Big speed / altitude readouts */
+  .readout { position: absolute; bottom: 178px; text-align: center; min-width: 168px; }
+  .readout .lbl { font-size: 15px; font-weight: 700; letter-spacing: 3px; color: #ffc44d; }
+  .readout .val { font-size: 58px; font-weight: 800; line-height: 1.02; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+  .readout .unit { font-size: 16px; color: #cfdfda; letter-spacing: 1px; }
+  #spd-box { left: 16px; }
+  #alt-box { right: 16px; }
+  /* Throttle / fuel / damage bars, bottom-left */
+  #bars { position: absolute; left: 16px; bottom: 16px; width: 240px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+  .bar-row .tag { width: 44px; color: #cfdfda; }
+  .bar { flex: 1; height: 13px; background: rgba(255,255,255,0.14); border-radius: 7px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0%; border-radius: 7px; transition: width 0.12s linear; }
+  #thr-fill { background: #ffc44d; }
+  #fuel-fill { background: #51d88a; }
+  #dmg-fill { background: #ff5340; }
+  #flaps-val { color: #ffc44d; font-size: 15px; }
+  /* Gauge cluster, bottom-centre */
+  #gauges { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); }
+  /* Banner, centre */
+  #banner {
+    position: absolute; top: 24%; left: 50%; transform: translateX(-50%);
+    text-align: center; opacity: 0; transition: opacity 0.35s ease; width: 90%;
+  }
+  #banner-main {
+    display: inline-block; font-size: 40px; font-weight: 800; letter-spacing: 2px; color: #fff;
+    background: rgba(8, 22, 30, 0.66); border-radius: 12px; padding: 10px 26px;
+    border: 1px solid rgba(255, 196, 77, 0.55); text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  #banner-sub { margin-top: 8px; font-size: 18.5px; color: #ffe9bd; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  #stall-warn {
+    position: absolute; top: 38%; left: 50%; transform: translateX(-50%);
+    font-size: 34px; font-weight: 800; letter-spacing: 6px; color: #ff5340;
+    opacity: 0; transition: opacity 0.15s; text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+  }
+  #paused {
+    position: absolute; top: 44%; left: 50%; transform: translateX(-50%);
+    font-size: 42px; font-weight: 800; letter-spacing: 8px; display: none;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+  }
+  /* Controls cheat-sheet, bottom-right */
+  #help { position: absolute; right: 16px; bottom: 16px; font-size: 12.5px; line-height: 1.55; color: #c6d6d2; text-align: right; }
+  #help b { color: #ffc44d; }
+  /* Title / end overlay */
+  #overlay {
+    position: fixed; inset: 0; z-index: 20; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(6, 16, 22, 0.55); pointer-events: auto;
+  }
+  #overlay-card {
+    max-width: 620px; width: 92%; text-align: center;
+    background: rgba(10, 26, 34, 0.92); border: 1px solid rgba(255, 196, 77, 0.5);
+    border-radius: 18px; padding: 34px 38px;
+  }
+  #overlay-title { font-size: 44px; font-weight: 800; letter-spacing: 3px; color: #ffc44d; margin-bottom: 12px; }
+  #overlay-body { font-size: 16.5px; line-height: 1.6; color: #e8f0ee; }
+  #overlay-body .keys { color: #b9cfd4; font-size: 14.5px; }
+  #overlay-btn {
+    margin-top: 22px; font-size: 20px; font-weight: 800; letter-spacing: 1px;
+    background: #ff6f4d; color: #fff; border: none; border-radius: 10px;
+    padding: 12px 34px; cursor: pointer;
+  }
+  #overlay-btn:hover { background: #ff8266; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.min.js" } }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="hud">
+  <div id="mission" class="panel">
+    <div id="mission-title">LEG 1 · DAWN MAIL</div>
+    <div id="mission-lines"></div>
+    <div id="mission-hint"></div>
+    <div id="score-row">SCORE<span id="score-val">00000</span></div>
+  </div>
+
+  <div id="compass-wrap">
+    <canvas id="compass" width="380" height="46"></canvas>
+    <div id="hdg-big">HDG <span id="hdg-val">000°</span></div>
+  </div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="220" height="220"></canvas>
+  </div>
+
+  <div id="spd-box" class="readout panel">
+    <div class="lbl">SPEED</div>
+    <div class="val" id="spd-val">000</div>
+    <div class="unit">KNOTS</div>
+  </div>
+  <div id="alt-box" class="readout panel">
+    <div class="lbl">ALTITUDE</div>
+    <div class="val" id="alt-val">0000</div>
+    <div class="unit">FEET</div>
+  </div>
+
+  <div id="bars" class="panel">
+    <div class="bar-row"><span class="tag">THR</span><div class="bar"><div id="thr-fill"></div></div></div>
+    <div class="bar-row"><span class="tag">FUEL</span><div class="bar"><div id="fuel-fill"></div></div></div>
+    <div class="bar-row"><span class="tag">DMG</span><div class="bar"><div id="dmg-fill"></div></div></div>
+    <div class="bar-row"><span class="tag">FLAPS</span><span id="flaps-val">UP</span></div>
+  </div>
+
+  <div id="gauges"><canvas id="instruments" width="660" height="150"></canvas></div>
+
+  <div id="banner"><div id="banner-main"></div><div id="banner-sub"></div></div>
+  <div id="stall-warn">⚠ STALL ⚠</div>
+  <div id="paused">PAUSED</div>
+
+  <div id="help">
+    <b>W/S</b> pitch · <b>A/D</b> roll · <b>Shift/Ctrl</b> throttle · <b>Q/E</b> rudder<br>
+    <b>F</b> flaps · <b>X</b> drop crate · <b>C</b> camera · <b>M</b> map · <b>N</b> sound · <b>P</b> pause · <b>R</b> restart<br>
+    or hold &amp; drag the mouse to steer
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="overlay-card">
+    <div id="overlay-title">DAWNPOST ISLES</div>
+    <div id="overlay-body"></div>
+    <button id="overlay-btn">Take off</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
