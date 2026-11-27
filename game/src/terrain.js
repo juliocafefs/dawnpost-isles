@@ -146,8 +146,8 @@ export function buildSky(scene) {
 
   scene.fog = new THREE.Fog(COLORS.fog, 1500, 9500);
 
-  const sun = new THREE.DirectionalLight(0xffc98a, 2.6);
-  sun.position.set(4200, 1500, -2600);
+  const sun = new THREE.DirectionalLight(0xffb168, 2.6);
+  sun.position.set(4200, 1020, -2600);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -1600; sun.shadow.camera.right = 1600;
@@ -158,7 +158,7 @@ export function buildSky(scene) {
   // A visible sun disc low in the east.
   const disc = new THREE.Mesh(
     new THREE.CircleGeometry(420, 32),
-    new THREE.MeshBasicMaterial({ color: 0xffe3ae, fog: false }),
+    new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false }),
   );
   disc.position.set(8800, 1250, -5400);
   disc.lookAt(0, 200, 0);

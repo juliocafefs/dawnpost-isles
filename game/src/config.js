@@ -89,7 +89,7 @@ export const M_TO_FT = 3.28084;
 // ---- Palette ----
 export const COLORS = {
   sky: 0xf2c185,
-  fog: 0xeec39b,
+  fog: 0xf3ab7c,
   sea: 0x146b7a,
   seaDeep: 0x0d4f5e,
   sand: 0xe6cf9e,

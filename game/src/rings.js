@@ -44,8 +44,10 @@ export function buildRings(scene) {
         const m = r.mesh.material;
         if (r.passed) { m.color.setHex(0x51d88a); m.emissive.setHex(0x2c9e5f); }
         else if (i === idx) {
-          m.color.setHex(COLORS.gold); m.emissive.setHex(COLORS.gold);
-          m.emissiveIntensity = 1.1 + Math.sin(t * 5) * 0.35;
+          // The active ring burns a deeper, more saturated gold than the
+          // palette accent, so it stays unmistakably gold at a distance.
+          m.color.setHex(0xffab1a); m.emissive.setHex(0xff9500);
+          m.emissiveIntensity = 1.55 + Math.sin(t * 5) * 0.4;
           const s = 1 + Math.sin(t * 5) * 0.03;
           r.mesh.scale.set(s, s, s);
         } else { m.color.setHex(COLORS.teal); m.emissive.setHex(COLORS.teal); m.emissiveIntensity = 0.45; }

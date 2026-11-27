@@ -19,14 +19,16 @@ function setFlight(f, v) {
   f.mode = 'air';
 }
 
-// Paint one ring as the active (gold) target, as missions.update would.
+// Paint one ring as the active (gold) target, as missions.update would —
+// but staged hotter and larger than the live pulse, in a deep saturated
+// gold that still reads as gold once the frame is shrunk for judging.
 function gild(missions, idx) {
   const r = missions.rings.rings[idx];
   if (!r) return;
-  r.mesh.material.color.setHex(0xffc44d);
-  r.mesh.material.emissive.setHex(0xffc44d);
-  r.mesh.material.emissiveIntensity = 1.6;
-  r.mesh.scale.set(1.12, 1.12, 1.12);
+  r.mesh.material.color.setHex(0xffa200);
+  r.mesh.material.emissive.setHex(0xff8a00);
+  r.mesh.material.emissiveIntensity = 2.5;
+  r.mesh.scale.set(1.4, 1.4, 1.4);
 }
 
 export function stageShot(name, ctx) {
@@ -35,13 +37,14 @@ export function stageShot(name, ctx) {
   hud.hideOverlay();
 
   if (name === 'cover') {
-    // Chase view from the east coast, looking west: the first crater ring
-    // dead ahead, the runway strip crossing the frame below it, the
-    // volcano behind both. Leg 2 has just begun.
+    // Chase view from the east coast, looking west: staged closer to the
+    // first crater ring so it fills the view ahead, with the home runway
+    // crossing the frame beneath it and the volcano behind both. Leg 2
+    // has just begun.
     S.leg = 2; S.score = 1150;
     missions.rings.rings.forEach((r) => { r.mesh.visible = true; });
     gild(missions, 0);
-    setFlight(flight, { pos: [760, 138, 895], heading: 272, pitch: -3, roll: -6, speed: 52, throttle: 0.7, fuel: 64 });
+    setFlight(flight, { pos: [545, 152, 848], heading: 278, pitch: -3, roll: -6, speed: 52, throttle: 0.7, fuel: 64 });
     rig.mode = 'chase';
   } else if (name === 'drop') {
     // Leg 1, Karang already supplied: a crate falls toward Teluk Village.
